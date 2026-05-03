@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Poker Night</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+  :root {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --bg3: #21262d;
+    --bg4: #2d333b;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #e6edf3;
+    --muted: #7d8590;
+    --muted2: #9198a1;
+    --green: #3fb950;
+    --green-dim: #238636;
+    --green-glow: rgba(63,185,80,0.15);
+    --green-bg: rgba(63,185,80,0.08);
+    --amber: #e3b341;
+    --amber-bg: rgba(227,179,65,0.1);
+    --red: #f85149;
+    --red-bg: rgba(248,81,73,0.1);
+    --blue: #58a6ff;
+    --blue-bg: rgba(88,166,255,0.1);
+    --serif: 'Fraunces', Georgia, serif;
+    --mono: 'DM Mono', 'Courier New', monospace;
+    --r: 10px;
+    --r-sm: 6px;
+  }
+ 
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--mono); overflow-x: hidden; }
+ 
+  body { display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+ 
+  #app { width: 100%; max-width: 560px; padding: 0 16px 40px; }
+ 
+  /* ─── HEADER ─── */
+  .header { padding: 28px 0 20px; text-align: center; }
+  .header-logo { font-family: var(--serif); font-size: 13px; font-style: italic; color: var(--muted); letter-spacing: 0.06em; margin-bottom: 4px; }
+  .header-title { font-family: var(--serif); font-size: 36px; font-weight: 600; color: var(--text); line-height: 1; }
+  .header-title span { color: var(--green); }
+ 
+  /* ─── SCREENS ─── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+ 
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 20px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+ 
+  /* ─── FIELDS ─── */
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label { display: block; font-size: 11px; color: var(--muted2); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px; }
+  input[type=text], input[type=number] {
+    width: 100%;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    padding: 10px 14px;
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    -moz-appearance: textfield;
+  }
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  input:focus { border-color: var(--green-dim); box-shadow: 0 0 0 3px var(--green-glow); }
+ 
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+ 
+  /* ─── BUTTONS ─── */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 10px 18px;
+    border-radius: var(--r-sm);
+    font-family: var(--mono); font-size: 13px; font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border2);
+    background: var(--bg3);
+    color: var(--text);
+    transition: background 0.12s, border-color 0.12s, transform 0.08s;
+    user-select: none;
+  }
+  .btn:hover { background: var(--bg4); border-color: rgba(255,255,255,0.22); }
+  .btn:active { transform: scale(0.97); }
+  .btn-full { width: 100%; }
+  .btn-sm { padding: 7px 14px; font-size: 12px; }
+  .btn-xs { padding: 5px 10px; font-size: 11px; }
+ 
+  .btn-green { background: var(--green-dim); border-color: var(--green); color: #fff; }
+  .btn-green:hover { background: #2ea043; }
+  .btn-red { background: transparent; border-color: var(--red); color: var(--red); }
+  .btn-red:hover { background: var(--red-bg); }
+  .btn-amber { background: transparent; border-color: var(--amber); color: var(--amber); }
+  .btn-amber:hover { background: var(--amber-bg); }
+  .btn-blue { background: transparent; border-color: var(--blue); color: var(--blue); }
+  .btn-blue:hover { background: var(--blue-bg); }
+  .btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+  .btn-ghost:hover { background: var(--bg3); color: var(--text); border-color: var(--border); }
+ 
+  /* ─── BADGES ─── */
+  .badge {
+    display: inline-block;
+    font-size: 10px; font-weight: 500;
+    padding: 2px 7px; border-radius: 99px;
+    border: 1px solid;
+    letter-spacing: 0.04em;
+  }
+  .badge-d { background: var(--amber-bg); color: var(--amber); border-color: rgba(227,179,65,0.3); }
+  .badge-sb { background: var(--blue-bg); color: var(--blue); border-color: rgba(88,166,255,0.3); }
+  .badge-bb { background: rgba(139,96,255,0.1); color: #c084fc; border-color: rgba(192,132,252,0.3); }
+  .badge-fold { background: var(--red-bg); color: var(--red); border-color: rgba(248,81,73,0.3); }
+  .badge-all { background: var(--amber-bg); color: var(--amber); border-color: rgba(227,179,65,0.3); }
+  .badge-won { background: var(--green-bg); color: var(--green); border-color: rgba(63,185,80,0.3); }
+ 
+  /* ─── PLAYER SETUP ─── */
+  .player-name-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .player-slot { display: flex; align-items: center; gap: 8px; }
+  .slot-n { font-size: 11px; color: var(--muted); width: 16px; text-align: right; flex-shrink: 0; }
+ 
+  /* ─── POT DISPLAY ─── */
+  .pot-panel {
+    background: var(--green-bg);
+    border: 1px solid rgba(63,185,80,0.2);
+    border-radius: var(--r);
+    padding: 18px 20px;
+    margin-bottom: 12px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .pot-left .pot-label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--green); opacity: 0.7; margin-bottom: 4px; }
+  .pot-left .pot-value { font-family: var(--serif); font-size: 34px; font-weight: 600; color: var(--green); line-height: 1; }
+  .pot-right { text-align: right; }
+  .pot-right .call-label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .pot-right .call-value { font-family: var(--serif); font-size: 22px; color: var(--text); }
+ 
+  /* ─── PHASE TABS ─── */
+  .phases { display: flex; gap: 6px; margin-bottom: 14px; }
+  .phase-tab {
+    flex: 1; text-align: center;
+    padding: 7px 4px; font-size: 11px; font-family: var(--mono);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    cursor: pointer;
+    background: var(--bg3); color: var(--muted);
+    transition: all 0.12s;
+    user-select: none;
+  }
+  .phase-tab:hover { color: var(--text); border-color: var(--border2); }
+  .phase-tab.active { background: var(--green-dim); border-color: var(--green); color: #fff; }
+ 
+  /* ─── PLAYER CARDS ─── */
+  .player-list { display: flex; flex-direction: column; gap: 6px; }
+  .player-row {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 12px 16px;
+    display: flex; align-items: center; gap: 12px;
+    cursor: pointer;
+    transition: border-color 0.12s, background 0.12s;
+    position: relative;
+  }
+  .player-row:hover { border-color: var(--border2); background: var(--bg3); }
+  .player-row.folded { opacity: 0.38; cursor: default; pointer-events: none; }
+  .player-row.folded:hover { border-color: var(--border); background: var(--bg2); }
+ 
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--bg4); border: 1px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--serif); font-size: 15px; font-weight: 600;
+    color: var(--muted2); flex-shrink: 0;
+  }
+  .player-info { flex: 1; min-width: 0; }
+  .player-name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 3px; }
+  .pname { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pchips { font-size: 12px; color: var(--muted); }
+  .pbet { font-size: 11px; color: var(--green); margin-top: 1px; }
+  .player-arrow { font-size: 12px; color: var(--muted); flex-shrink: 0; }
+ 
+  /* ─── ACTION SCREEN ─── */
+  .action-hero {
+    background: var(--bg2);
+    border: 1px solid var(--green-dim);
+    border-radius: var(--r);
+    padding: 20px;
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .action-hero .avatar { width: 44px; height: 44px; font-size: 18px; border-color: var(--green-dim); }
+  .action-hero-info .pname { font-size: 16px; }
+ 
+  .action-section { margin-bottom: 12px; }
+  .action-section-title { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .action-btns { display: flex; gap: 8px; }
+  .action-btns .btn { flex: 1; }
+ 
+  .raise-row { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+  .raise-row input { flex: 1; }
+ 
+  .stat-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-row .label { color: var(--muted); }
+  .stat-row .value { font-weight: 500; }
+ 
+  /* ─── WINNER SCREEN ─── */
+  .winner-candidate {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 8px;
+    transition: border-color 0.12s;
+  }
+  .winner-candidate:hover { border-color: var(--green-dim); }
+ 
+  /* ─── CELEBRATE ─── */
+  .celebrate-hero {
+    background: var(--green-bg);
+    border: 1px solid rgba(63,185,80,0.25);
+    border-radius: var(--r);
+    padding: 32px 20px;
+    text-align: center;
+    margin-bottom: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .celebrate-trophy { font-family: var(--serif); font-size: 48px; color: var(--amber); margin-bottom: 8px; }
+  .celebrate-name { font-family: var(--serif); font-size: 28px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .celebrate-sub { font-size: 13px; color: var(--muted2); }
+  .celebrate-amount { font-size: 32px; font-family: var(--serif); color: var(--green); font-weight: 600; margin: 4px 0; }
+ 
+  /* ─── LEADERBOARD ─── */
+  .lb-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px; border-radius: var(--r-sm);
+    margin-bottom: 4px; background: var(--bg2);
+    border: 1px solid var(--border);
+  }
+  .lb-row:first-child { background: var(--amber-bg); border-color: rgba(227,179,65,0.2); }
+  .lb-rank { font-size: 12px; color: var(--muted); width: 20px; text-align: center; flex-shrink: 0; }
+  .lb-row:first-child .lb-rank { color: var(--amber); font-weight: 500; }
+  .lb-name { flex: 1; font-size: 13px; }
+  .lb-chips { font-size: 13px; font-weight: 500; }
+  .lb-row:first-child .lb-chips { color: var(--amber); }
+ 
+  /* ─── BACK BUTTON ─── */
+  .back-btn { display: flex; align-items: center; gap: 6px; margin-bottom: 16px; font-size: 12px; color: var(--muted); cursor: pointer; width: fit-content; }
+  .back-btn:hover { color: var(--text); }
+ 
+  /* ─── ROUND HEADER ─── */
+  .round-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+  .round-left .round-label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 2px; }
+  .round-left .round-num { font-family: var(--serif); font-size: 24px; font-weight: 600; line-height: 1; }
+  .round-right { text-align: right; }
+  .round-right .blind-row { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .round-right .blind-val { color: var(--text); }
+ 
+  .section-footer { display: flex; gap: 8px; margin-top: 14px; }
+  .section-footer .btn { flex: 1; }
+ 
+  /* ─── CONFETTI ─── */
+  .confetti-piece {
+    position: fixed;
+    width: 8px; height: 8px;
+    top: -10px;
+    pointer-events: none;
+    z-index: 9999;
+    border-radius: 1px;
+    animation: confetti-fall 2.5s ease-in forwards;
+  }
+  @keyframes confetti-fall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <div class="header-logo">chip tracker</div>
+    <div class="header-title">Poker <span>Night</span></div>
+  </div>
+ 
+  <!-- ══════════ SETUP SCREEN ══════════ -->
+  <div id="screen-setup" class="screen active">
+    <div class="card">
+      <div class="card-title">Game settings</div>
+      <div class="grid3">
+        <div class="field">
+          <label>Players</label>
+          <input type="number" id="s-count" value="4" min="2" max="12" oninput="renderSlots()">
+        </div>
+        <div class="field">
+          <label>Small blind</label>
+          <input type="number" id="s-sb" value="10" min="1">
+        </div>
+        <div class="field">
+          <label>Big blind</label>
+          <input type="number" id="s-bb" value="20" min="1">
+        </div>
+      </div>
+      <div class="field">
+        <label>Starting chips per player</label>
+        <input type="number" id="s-chips" value="1000" min="1">
+      </div>
+    </div>
+ 
+    <div class="card">
+      <div class="card-title">Player names</div>
+      <div class="player-name-grid" id="setup-slots"></div>
+    </div>
+ 
+    <button class="btn btn-green btn-full" onclick="startGame()" style="margin-top:4px;">Deal me in →</button>
+  </div>
+ 
+  <!-- ══════════ GAME SCREEN ══════════ -->
+  <div id="screen-game" class="screen">
+    <div class="round-header">
+      <div class="round-left">
+        <div class="round-label">Round</div>
+        <div class="round-num" id="g-round">1</div>
+      </div>
+      <div class="round-right">
+        <div class="blind-row">SB <span class="blind-val" id="g-sb">10</span> · BB <span class="blind-val" id="g-bb">20</span></div>
+        <div class="blind-row" id="g-phase-label">Pre-flop</div>
+      </div>
+    </div>
+ 
+    <div class="phases" id="phase-tabs"></div>
+ 
+    <div class="pot-panel">
+      <div class="pot-left">
+        <div class="pot-label">Total pot</div>
+        <div class="pot-value" id="g-pot">0</div>
+      </div>
+      <div class="pot-right">
+        <div class="call-label">To call</div>
+        <div class="call-value" id="g-call">0</div>
+      </div>
+    </div>
+ 
+    <div class="player-list" id="g-players"></div>
+ 
+    <div class="section-footer">
+      <button class="btn btn-green" onclick="goToEndRound()">End round</button>
+      <button class="btn btn-ghost btn-sm" onclick="goToStandings()">Standings</button>
+      <button class="btn btn-ghost btn-xs" onclick="resetGame()" style="flex:0;">✕</button>
+    </div>
+  </div>
+ 
+  <!-- ══════════ ACTION SCREEN ══════════ -->
+  <div id="screen-action" class="screen">
+    <div class="back-btn" onclick="goToGame()">← back</div>
+ 
+    <div class="action-hero" id="a-hero">
+      <div class="avatar" id="a-avatar"></div>
+      <div class="action-hero-info">
+        <div class="player-name-row">
+          <span class="pname" id="a-name"></span>
+          <span id="a-badges"></span>
+        </div>
+        <div class="pchips" id="a-chips"></div>
+        <div class="pbet" id="a-bet"></div>
+      </div>
+    </div>
+ 
+    <div class="card">
+      <div class="action-section">
+        <div class="action-section-title">Actions</div>
+        <div class="action-btns">
+          <button class="btn btn-red" onclick="doFold()">Fold</button>
+          <button class="btn" id="a-check-call" onclick="doCheckCall()">Check</button>
+          <button class="btn btn-green" onclick="toggleRaise()">Raise ↑</button>
+        </div>
+        <div class="raise-row" id="a-raise-row" style="display:none;">
+          <input type="number" id="a-raise-input" placeholder="Raise amount..." min="1">
+          <button class="btn btn-green btn-sm" onclick="doRaise()">Confirm</button>
+        </div>
+      </div>
+      <div>
+        <div class="stat-row"><span class="label">Pot</span><span class="value" id="a-pot-stat">0</span></div>
+        <div class="stat-row"><span class="label">To call</span><span class="value" id="a-call-stat">0</span></div>
+        <div class="stat-row"><span class="label">Your chips</span><span class="value" id="a-chips-stat">0</span></div>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- ══════════ END ROUND SCREEN ══════════ -->
+  <div id="screen-endround" class="screen">
+    <div class="back-btn" onclick="goToGame()">← back to game</div>
+ 
+    <div class="card" style="text-align:center; margin-bottom:14px;">
+      <div class="card-title" style="text-align:center;">Pot to award</div>
+      <div style="font-family:var(--serif); font-size:42px; font-weight:600; color:var(--green);" id="er-pot">0</div>
+    </div>
+ 
+    <div class="card-title">Select the winner</div>
+    <div id="er-candidates"></div>
+  </div>
+ 
+  <!-- ══════════ CELEBRATE SCREEN ══════════ -->
+  <div id="screen-celebrate" class="screen">
+    <div class="celebrate-hero">
+      <div class="celebrate-trophy">★</div>
+      <div class="celebrate-name" id="cel-name"></div>
+      <div class="celebrate-sub">wins the pot</div>
+      <div class="celebrate-amount" id="cel-amount"></div>
+      <div class="celebrate-sub" id="cel-total"></div>
+    </div>
+ 
+    <div class="card">
+      <div class="card-title">Standings after round <span id="cel-round"></span></div>
+      <div id="cel-lb"></div>
+    </div>
+ 
+    <div class="section-footer">
+      <button class="btn btn-green btn-full" onclick="nextRound()">Next round →</button>
+      <button class="btn btn-ghost btn-sm" onclick="resetGame()">New game</button>
+    </div>
+  </div>
+ 
+  <!-- ══════════ STANDINGS SCREEN ══════════ -->
+  <div id="screen-standings" class="screen">
+    <div class="back-btn" onclick="goToGame()">← back to game</div>
+    <div class="card-title">Standings — Round <span id="st-round"></span></div>
+    <div style="margin-top:10px;" id="st-lb"></div>
+    <div style="margin-top:14px;">
+      <button class="btn btn-ghost btn-sm btn-full" onclick="goToGame()">Back to game</button>
+    </div>
+  </div>
+</div>
+ 
+<script>
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let G = {};
+ 
+function freshState(players, chips, sb, bb) {
+  return {
+    players: players.map((name, i) => ({
+      name, chips, bet: 0, folded: false, allIn: false,
+      totalWon: 0, id: i
+    })),
+    pot: 0, round: 1, sb, bb,
+    dealerIdx: 0, highBet: bb, phase: 0,
+    activeIdx: null
+  };
+}
+ 
+// ══════════════════════════════════════════
+// SETUP
+// ══════════════════════════════════════════
+function renderSlots() {
+  const n = Math.min(12, Math.max(2, parseInt(document.getElementById('s-count').value) || 4));
+  const container = document.getElementById('setup-slots');
+  const existing = Array.from(container.querySelectorAll('input')).map(i => i.value);
+  container.innerHTML = '';
+  for (let i = 0; i < n; i++) {
+    const val = existing[i] || '';
+    container.innerHTML += `
+      <div class="player-slot">
+        <span class="slot-n">${i+1}</span>
+        <input type="text" placeholder="Player ${i+1}" value="${val}">
+      </div>`;
+  }
+}
+ 
+function startGame() {
+  const n = Math.min(12, Math.max(2, parseInt(document.getElementById('s-count').value) || 4));
+  const chips = parseInt(document.getElementById('s-chips').value) || 1000;
+  const sb = parseInt(document.getElementById('s-sb').value) || 10;
+  const bb = parseInt(document.getElementById('s-bb').value) || 20;
+  const inputs = document.querySelectorAll('#setup-slots input');
+  const names = [];
+  for (let i = 0; i < n; i++) {
+    names.push(inputs[i]?.value.trim() || `Player ${i+1}`);
+  }
+  G = freshState(names, chips, sb, bb);
+  postBlinds();
+  goToGame();
+}
+ 
+// ══════════════════════════════════════════
+// BLINDS
+// ══════════════════════════════════════════
+function postBlinds() {
+  const n = G.players.length;
+  const sbIdx = (G.dealerIdx + 1) % n;
+  const bbIdx = (G.dealerIdx + 2) % n;
+  bet(sbIdx, G.sb);
+  bet(bbIdx, G.bb);
+  G.highBet = G.bb;
+}
+ 
+function bet(idx, amount) {
+  const p = G.players[idx];
+  const actual = Math.min(amount, p.chips);
+  p.chips -= actual;
+  p.bet += actual;
+  G.pot += actual;
+  if (p.chips === 0) p.allIn = true;
+}
+ 
+// ══════════════════════════════════════════
+// RENDER GAME
+// ══════════════════════════════════════════
+function renderGame() {
+  const n = G.players.length;
+  document.getElementById('g-round').textContent = G.round;
+  document.getElementById('g-sb').textContent = G.sb;
+  document.getElementById('g-bb').textContent = G.bb;
+  document.getElementById('g-pot').textContent = G.pot;
+  document.getElementById('g-call').textContent = G.highBet;
+  document.getElementById('g-phase-label').textContent = ['Pre-flop','Flop','Turn','River'][G.phase];
+ 
+  // Phase tabs
+  const tabNames = ['Pre-flop','Flop','Turn','River'];
+  const tabContainer = document.getElementById('phase-tabs');
+  tabContainer.innerHTML = '';
+  tabNames.forEach((name, i) => {
+    const t = document.createElement('div');
+    t.className = 'phase-tab' + (G.phase === i ? ' active' : '');
+    t.textContent = name;
+    t.onclick = () => { G.phase = i; renderGame(); };
+    tabContainer.appendChild(t);
+  });
+ 
+  // Players
+  const list = document.getElementById('g-players');
+  list.innerHTML = '';
+  G.players.forEach((p, i) => {
+    const isDealer = i === G.dealerIdx;
+    const isSB = i === (G.dealerIdx + 1) % n;
+    const isBB = i === (G.dealerIdx + 2) % n;
+ 
+    const badges = [];
+    if (isDealer) badges.push('<span class="badge badge-d">D</span>');
+    if (isSB) badges.push('<span class="badge badge-sb">SB</span>');
+    if (isBB) badges.push('<span class="badge badge-bb">BB</span>');
+    if (p.folded) badges.push('<span class="badge badge-fold">folded</span>');
+    if (p.allIn && !p.folded) badges.push('<span class="badge badge-all">all-in</span>');
+ 
+    const row = document.createElement('div');
+    row.className = 'player-row' + (p.folded ? ' folded' : '');
+    row.innerHTML = `
+      <div class="avatar">${p.name[0].toUpperCase()}</div>
+      <div class="player-info">
+        <div class="player-name-row">
+          <span class="pname">${p.name}</span>
+          ${badges.join(' ')}
+        </div>
+        <div class="pchips">${p.chips.toLocaleString()} chips</div>
+        ${p.bet > 0 ? `<div class="pbet">bet ${p.bet} this round</div>` : ''}
+      </div>
+      ${!p.folded ? '<div class="player-arrow">›</div>' : ''}
+    `;
+    if (!p.folded) row.onclick = () => openAction(i);
+    list.appendChild(row);
+  });
+}
+ 
+// ══════════════════════════════════════════
+// ACTION
+// ══════════════════════════════════════════
+function openAction(idx) {
+  G.activeIdx = idx;
+  const p = G.players[idx];
+  const n = G.players.length;
+  const isDealer = idx === G.dealerIdx;
+  const isSB = idx === (G.dealerIdx + 1) % n;
+  const isBB = idx === (G.dealerIdx + 2) % n;
+ 
+  document.getElementById('a-avatar').textContent = p.name[0].toUpperCase();
+  document.getElementById('a-name').textContent = p.name;
+  document.getElementById('a-chips').textContent = `${p.chips.toLocaleString()} chips remaining`;
+  document.getElementById('a-bet').textContent = p.bet > 0 ? `Bet so far: ${p.bet}` : '';
+ 
+  const badges = [];
+  if (isDealer) badges.push('<span class="badge badge-d">D</span>');
+  if (isSB) badges.push('<span class="badge badge-sb">SB</span>');
+  if (isBB) badges.push('<span class="badge badge-bb">BB</span>');
+  document.getElementById('a-badges').innerHTML = badges.join(' ');
+ 
+  const toCall = Math.max(0, G.highBet - p.bet);
+  const actualCall = Math.min(toCall, p.chips);
+ 
+  const checkCallBtn = document.getElementById('a-check-call');
+  if (toCall > 0) {
+    checkCallBtn.textContent = `Call (${actualCall})`;
+    checkCallBtn.className = 'btn btn-blue';
+  } else {
+    checkCallBtn.textContent = 'Check';
+    checkCallBtn.className = 'btn';
+  }
+ 
+  document.getElementById('a-pot-stat').textContent = G.pot.toLocaleString();
+  document.getElementById('a-call-stat').textContent = toCall;
+  document.getElementById('a-chips-stat').textContent = p.chips.toLocaleString();
+ 
+  document.getElementById('a-raise-row').style.display = 'none';
+  document.getElementById('a-raise-input').value = '';
+ 
+  show('screen-action');
+}
+ 
+function doFold() {
+  G.players[G.activeIdx].folded = true;
+  const alive = G.players.filter(p => !p.folded);
+  if (alive.length === 1) { autoWin(alive[0]); return; }
+  goToGame();
+}
+ 
+function doCheckCall() {
+  const p = G.players[G.activeIdx];
+  const toCall = Math.max(0, G.highBet - p.bet);
+  if (toCall > 0) {
+    const actual = Math.min(toCall, p.chips);
+    p.chips -= actual;
+    p.bet += actual;
+    G.pot += actual;
+    if (p.chips === 0) p.allIn = true;
+  }
+  goToGame();
+}
+ 
+function toggleRaise() {
+  const row = document.getElementById('a-raise-row');
+  row.style.display = row.style.display === 'none' ? 'flex' : 'none';
+  if (row.style.display === 'flex') document.getElementById('a-raise-input').focus();
+}
+ 
+function doRaise() {
+  const p = G.players[G.activeIdx];
+  const amount = parseInt(document.getElementById('a-raise-input').value) || 0;
+  if (amount <= 0) return;
+  const actual = Math.min(amount, p.chips);
+  p.chips -= actual;
+  p.bet += actual;
+  G.pot += actual;
+  if (p.bet > G.highBet) G.highBet = p.bet;
+  if (p.chips === 0) p.allIn = true;
+  goToGame();
+}
+ 
+// ══════════════════════════════════════════
+// END ROUND
+// ══════════════════════════════════════════
+function goToEndRound() {
+  const alive = G.players.filter(p => !p.folded);
+  if (alive.length === 1) { autoWin(alive[0]); return; }
+  document.getElementById('er-pot').textContent = G.pot.toLocaleString();
+  const container = document.getElementById('er-candidates');
+  container.innerHTML = '';
+  alive.forEach(p => {
+    const idx = G.players.indexOf(p);
+    const el = document.createElement('div');
+    el.className = 'winner-candidate';
+    el.style.cursor = 'pointer';
+    el.innerHTML = `
+      <div class="avatar">${p.name[0].toUpperCase()}</div>
+      <div class="player-info" style="flex:1;">
+        <div class="pname">${p.name}</div>
+        <div class="pchips">${p.chips.toLocaleString()} chips</div>
+      </div>
+      <button class="btn btn-green btn-sm">Award pot</button>
+    `;
+    el.querySelector('button').onclick = (e) => { e.stopPropagation(); awardWinner(idx); };
+    el.onclick = () => awardWinner(idx);
+    container.appendChild(el);
+  });
+  show('screen-endround');
+}
+ 
+function autoWin(p) {
+  awardWinner(G.players.indexOf(p));
+}
+ 
+function awardWinner(idx) {
+  const p = G.players[idx];
+  const prize = G.pot;
+  p.chips += prize;
+  p.totalWon += prize;
+  showCelebrate(p, prize);
+}
+ 
+// ══════════════════════════════════════════
+// CELEBRATE
+// ══════════════════════════════════════════
+function showCelebrate(winner, prize) {
+  document.getElementById('cel-name').textContent = winner.name;
+  document.getElementById('cel-amount').textContent = `+${prize.toLocaleString()}`;
+  document.getElementById('cel-total').textContent = `now has ${winner.chips.toLocaleString()} chips`;
+  document.getElementById('cel-round').textContent = G.round;
+ 
+  const sorted = [...G.players].sort((a, b) => b.chips - a.chips);
+  const lb = document.getElementById('cel-lb');
+  lb.innerHTML = '';
+  sorted.forEach((p, i) => {
+    const row = document.createElement('div');
+    row.className = 'lb-row';
+    row.innerHTML = `
+      <span class="lb-rank">${i === 0 ? '★' : i + 1}</span>
+      <span class="lb-name">${p.name}${p.folded ? ' <span style="font-size:10px;opacity:.4;">(folded)</span>' : ''}</span>
+      <span class="lb-chips">${p.chips.toLocaleString()}</span>
+    `;
+    lb.appendChild(row);
+  });
+ 
+  confetti();
+  show('screen-celebrate');
+}
+ 
+// ══════════════════════════════════════════
+// STANDINGS
+// ══════════════════════════════════════════
+function goToStandings() {
+  document.getElementById('st-round').textContent = G.round;
+  const sorted = [...G.players].sort((a, b) => b.chips - a.chips);
+  const lb = document.getElementById('st-lb');
+  lb.innerHTML = '';
+  sorted.forEach((p, i) => {
+    const row = document.createElement('div');
+    row.className = 'lb-row';
+    row.innerHTML = `
+      <span class="lb-rank">${i === 0 ? '★' : i + 1}</span>
+      <span class="lb-name">${p.name}</span>
+      <span class="lb-chips">${p.chips.toLocaleString()}</span>
+    `;
+    lb.appendChild(row);
+  });
+  show('screen-standings');
+}
+ 
+// ══════════════════════════════════════════
+// NEXT ROUND
+// ══════════════════════════════════════════
+function nextRound() {
+  G.players = G.players.filter(p => p.chips > 0);
+  if (G.players.length < 2) { alert('Game over — not enough players with chips!'); resetGame(); return; }
+  G.players.forEach(p => { p.bet = 0; p.folded = false; p.allIn = false; });
+  G.pot = 0;
+  G.highBet = 0;
+  G.phase = 0;
+  G.round++;
+  G.dealerIdx = (G.dealerIdx + 1) % G.players.length;
+  postBlinds();
+  goToGame();
+}
+ 
+function resetGame() {
+  show('screen-setup');
+}
+ 
+// ══════════════════════════════════════════
+// NAV
+// ══════════════════════════════════════════
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function goToGame() { renderGame(); show('screen-game'); }
+ 
+// ══════════════════════════════════════════
+// CONFETTI
+// ══════════════════════════════════════════
+function confetti() {
+  const colors = ['#3fb950','#e3b341','#58a6ff','#f85149','#c084fc','#ffffff'];
+  for (let i = 0; i < 60; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.background = colors[Math.floor(Math.random() * colors.length)];
+    el.style.animationDelay = Math.random() * 1.2 + 's';
+    el.style.animationDuration = (1.8 + Math.random() * 1.5) + 's';
+    el.style.width = el.style.height = (6 + Math.random() * 8) + 'px';
+    el.style.borderRadius = Math.random() > 0.5 ? '50%' : '1px';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+  }
+}
+ 
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+renderSlots();
+</script>
+</body>
+</html>
+ 
